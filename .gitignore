@@ -2,7 +2,6 @@
 .env
 **cache**
 .claude
-**SOLUTION**
 node_modules/
 dist/
 .tmp/
