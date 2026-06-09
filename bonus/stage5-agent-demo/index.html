@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stage 5 Agent Demo</title>
+  </head>
+  <body>
+    <main id="app">
+      <section class="workspace">
+        <aside class="sidebar">
+          <div class="brand">
+            <span class="mark">A2A</span>
+            <div>
+              <h1>Legal Agent Flow</h1>
+              <p>Stage 4 / Stage 5 interaction demo</p>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Question</span>
+            <textarea id="question" rows="6">If a company breaks a contract, avoids taxes, and stores customer data without consent, what are the legal and regulatory consequences?</textarea>
+          </label>
+
+          <div class="segmented" role="tablist" aria-label="Demo mode">
+            <button id="stage4" class="active" type="button">Stage 4</button>
+            <button id="stage5" type="button">Stage 5</button>
+          </div>
+
+          <button id="run" class="primary" type="button">Run Demo</button>
+
+          <div class="metrics">
+            <label>
+              Baseline
+              <input id="baseline" type="number" min="0" step="0.01" value="105.39" />
+            </label>
+            <label>
+              Optimized
+              <input id="optimized" type="number" min="0" step="0.01" value="74.94" />
+            </label>
+          </div>
+        </aside>
+
+        <section class="main-panel">
+          <header class="topbar">
+            <div>
+              <h2 id="mode-title">In-process Multi-Agent</h2>
+              <p id="mode-copy">LangGraph dispatches specialist agents in parallel inside one process.</p>
+            </div>
+            <div class="latency">
+              <span id="latency-value">0.00s</span>
+              <small>simulated run</small>
+            </div>
+          </header>
+
+          <section class="diagram" aria-label="Agent interaction diagram">
+            <img src="/system-architecture.svg" alt="A2A system architecture" />
+            <div class="agent-grid">
+              <article class="agent" data-agent="customer">
+                <strong>Customer</strong>
+                <span>Entry point</span>
+              </article>
+              <article class="agent" data-agent="registry">
+                <strong>Registry</strong>
+                <span>Discovery</span>
+              </article>
+              <article class="agent" data-agent="law">
+                <strong>Law</strong>
+                <span>Orchestrator</span>
+              </article>
+              <article class="agent" data-agent="tax">
+                <strong>Tax</strong>
+                <span>Specialist</span>
+              </article>
+              <article class="agent" data-agent="compliance">
+                <strong>Compliance</strong>
+                <span>Specialist</span>
+              </article>
+              <article class="agent" data-agent="aggregate">
+                <strong>Aggregate</strong>
+                <span>Final answer</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="timeline">
+            <h2>Trace</h2>
+            <ol id="trace"></ol>
+          </section>
+
+          <section class="answer">
+            <h2>Latency Result</h2>
+            <p id="latency-copy">Run the demo to visualize agent execution and update the latency comparison.</p>
+            <div class="bar-chart">
+              <div>
+                <span>Baseline</span>
+                <div class="bar"><i id="baseline-bar"></i></div>
+              </div>
+              <div>
+                <span>Optimized</span>
+                <div class="bar"><i id="optimized-bar"></i></div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

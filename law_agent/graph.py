@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from typing import Annotated, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -22,6 +23,7 @@ from common.llm import get_llm
 logger = logging.getLogger(__name__)
 
 MAX_DELEGATION_DEPTH = 3
+LOW_LATENCY_MODE = os.getenv("LOW_LATENCY_MODE", "").lower() in {"1", "true", "yes"}
 
 
 # ---------------------------------------------------------------------------
@@ -78,6 +80,33 @@ async def check_routing(state: LawState) -> dict:
     if depth >= MAX_DELEGATION_DEPTH:
         logger.info("Max delegation depth reached (%d); skipping sub-agents", depth)
         return {"needs_tax": False, "needs_compliance": False}
+
+    if LOW_LATENCY_MODE:
+        question_lower = state["question"].lower()
+        needs_tax = any(
+            keyword in question_lower
+            for keyword in ("tax", "irs", "thuế", "evasion", "fbar", "fatca")
+        )
+        needs_compliance = any(
+            keyword in question_lower
+            for keyword in (
+                "compliance",
+                "regulatory",
+                "regulation",
+                "sec",
+                "sox",
+                "gdpr",
+                "privacy",
+                "data",
+                "fcpa",
+            )
+        )
+        logger.info(
+            "Fast routing decision: needs_tax=%s needs_compliance=%s",
+            needs_tax,
+            needs_compliance,
+        )
+        return {"needs_tax": needs_tax, "needs_compliance": needs_compliance}
 
     llm = get_llm()
     messages = [
@@ -176,8 +205,6 @@ async def call_compliance(state: LawState) -> dict:
 
 async def aggregate(state: LawState) -> dict:
     """Combine law_analysis, tax_result, and compliance_result into a final answer."""
-    llm = get_llm()
-
     sections: list[str] = []
     if state.get("law_analysis"):
         sections.append(f"## Legal Analysis\n{state['law_analysis']}")
@@ -187,6 +214,16 @@ async def aggregate(state: LawState) -> dict:
         sections.append(f"## Regulatory Compliance Analysis\n{state['compliance_result']}")
 
     combined = "\n\n---\n\n".join(sections)
+
+    if LOW_LATENCY_MODE:
+        return {
+            "final_answer": (
+                f"{combined}\n\n---\n\n"
+                "Educational analysis only; consult licensed counsel for a specific matter."
+            )
+        }
+
+    llm = get_llm()
 
     messages = [
         SystemMessage(
